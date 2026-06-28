@@ -1,4 +1,4 @@
-from DummyModel.DummyModel import DummyModel
+from DummyModel import DummyModel
 import numpy as np
 import pandas as pd
 
@@ -7,15 +7,15 @@ class RegModel(DummyModel):
     """A class that represents a regression model."""
     def __init__(self, X_train: pd.DataFrame, y_train: pd.Series, X_test: pd.DataFrame, y_test: pd.Series, X_val: pd.DataFrame=None, y_val: pd.Series=None):
         """Initialize the RegModel."""
-        super().__init__()
-        self.__sample_size = X_train.shape[0]  # Assuming X_train is defined in the context
+        super().__init__(X_train, y_train, X_test, y_test, X_val, y_val)
+
         
 
 class MeanModel(RegModel):
     """A class that represents a mean model."""
-    def __init__(self):
+    def __init__(self, X_train: pd.DataFrame, y_train: pd.Series, X_test: pd.DataFrame, y_test: pd.Series, X_val: pd.DataFrame=None, y_val: pd.Series=None):
         """Initialize the MeanModel."""
-        super().__init__()
+        super().__init__(X_train, y_train, X_test, y_test, X_val, y_val)
         self.__mean = None
         
     def fit(self)-> None:
@@ -29,9 +29,9 @@ class MeanModel(RegModel):
 
 class MedianModel(RegModel):
     """A class that represents a median model."""
-    def __init__(self):
+    def __init__(self, X_train: pd.DataFrame, y_train: pd.Series, X_test: pd.DataFrame, y_test: pd.Series, X_val: pd.DataFrame=None, y_val: pd.Series=None):
         """Initialize the MedianModel."""
-        super().__init__()
+        super().__init__(X_train, y_train, X_test, y_test, X_val, y_val)
         self.__median = None
         
     def fit(self)-> None:
@@ -45,9 +45,9 @@ class MedianModel(RegModel):
 
 class RandomModel(RegModel):
     """A class that represents a random model."""
-    def __init__(self):
+    def __init__(self, X_train: pd.DataFrame, y_train: pd.Series, X_test: pd.DataFrame, y_test: pd.Series, X_val: pd.DataFrame=None, y_val: pd.Series=None):
         """Initialize the RandomModel."""
-        super().__init__()
+        super().__init__(X_train, y_train, X_test, y_test, X_val, y_val)
         
     def fit(self)-> None:
         """Fit the random model to the training data."""

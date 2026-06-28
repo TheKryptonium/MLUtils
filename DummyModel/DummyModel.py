@@ -1,3 +1,5 @@
+import pandas as pd
+
 class DummyModel:
     """A class that represents a dummy model."""
     def __init__(self, X_train: pd.DataFrame, y_train: pd.Series, X_test: pd.DataFrame, y_test: pd.Series, X_val: pd.DataFrame=None, y_val: pd.Series=None):

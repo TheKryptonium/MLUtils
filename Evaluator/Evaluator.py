@@ -10,21 +10,18 @@ class Evaluator:
         """Initialize the Evaluator with training, testing, and optional validation data."""       
         
         self.__model_names = []
-        self.__test_scores = []
-        self.__train_scores = []
         
         self.X_train = X_train
         self.y_train = y_train
         self.X_test = X_test
-        self.y_test = y_test
-        self.X_val = X_val
-        self.y_val = y_val       
+        self.y_test = y_test     
         
-        if self.X_val is not None and self.y_val is not None:
+        if X_val is not None and y_val is not None:
             self.__has_validation = True 
+            self.X_val = X_val
+            self.y_val = y_val  
         
-        if self.__has_validation:
-            self.__val_scores = []
+
 
         
         if os.isdir("models"):
