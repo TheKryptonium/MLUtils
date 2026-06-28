@@ -1,3 +1,5 @@
+import datetime
+
 from sklearn import metrics
 
 import Evaluator
@@ -14,19 +16,76 @@ class RegEvaluator(Evaluator):
         """Initialize the RegEvaluator with training, testing, and optional validation data."""
         super().__init__(X_train, y_train, X_test, y_test, X_val, y_val)
         
+        self.__test_rmse = []
+        self.__train_rmse = []
+        
+        self.__train_r2 = []
+        self.__test_r2 = []
+        
+        if self.__has_validation:
+            self.__val_r2 = []
+            self.__val_rmse = []
+        
     
     def evaluate(self, model, model_name: str, metric: str="rmse"):
         """Evaluate the given regression model."""
 
         if metric == "rmse":
             model.fit(self.X_train, self.y_train)
-            train_score = metrics[metric](self.y_train, model.predict(self.X_train), squared=False if metric == "rmse" else True)
-            test_score = metrics[metric](self.y_test, model.predict(self.X_test), squared=False if metric == "rmse" else True)
+            train_score = rmse(self.y_train, model.predict(self.X_train), squared=False)
+            test_score = rmse(self.y_test, model.predict(self.X_test), squared=False)
             
             self.__model_names.append(model_name)
-            self.__train_scores.append(train_score)
-            self.__test_scores.append(test_score)
+            self.__train_rmse.append(train_score)
+            self.__test_rmse.append(test_score)
+            
+            if self.__has_validation:
+                val_score= rmse(self.y_val, model.predict(self.X_val), squared=False)
+                self.__val_rmse.append(val_score)
+            
+                
+        if metric == "r2":
+            model.fit(self.X_train, self.y_train)
+            train_score = r2_score(self.y_train, model.predict(self.X_train))
+            test_score = r2_score(self.y_test, model.predict(self.X_test))
+            
+            self.__model_names.append(model_name)
+            self.__train_r2.append(train_score)
+            self.__test_r2.append(test_score)
             
             if self.__has_validation:
                 val_r2 = r2_score(self.y_val, model.predict(self.X_val))
-                self.__val_scores.append(val_r2)
+                self.__val_r2.append(val_r2)
+            
+            if metric not in ["rmse", "r2"]:
+                raise ValueError("Invalid metric. Choose either 'rmse' or 'r2'.")
+            
+        return f'Train {metric.upper()}: {train_score}, Test {metric.upper()}: {test_score}, Validation {metric.upper()}: {val_score if self.__has_validation else "N/A"}'
+            
+    
+    def save_perfs(self, fname=None):
+        """Save the performance metrics of evaluated models to a CSV file."""
+        if self.__has_validation:
+            perfs_df = pd.DataFrame({
+                "Model": self.__model_names,
+                "Train RMSE": self.__train_rmse,
+                "Test RMSE": self.__test_rmse,
+                "Validation RMSE": self.__val_rmse,
+                "Train R2": self.__train_r2,
+                "Test R2": self.__test_r2,
+                "Validation R2": self.__val_r2
+            })
+        else:
+            perfs_df = pd.DataFrame({
+                "Model": self.__model_names,
+                "Train RMSE": self.__train_rmse,
+                "Test RMSE": self.__test_rmse,
+                "Train R2": self.__train_r2,
+                "Test R2": self.__test_r2
+            })
+        
+        if fname is None:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            fname = f'performance_{timestamp}'
+        
+        perfs_df.to_csv(f'models/perfs/{fname}.csv', index=False)
