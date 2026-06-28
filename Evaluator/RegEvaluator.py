@@ -74,7 +74,7 @@ class RegEvaluator(Evaluator):
                 "Train R2": self.__train_r2,
                 "Test R2": self.__test_r2,
                 "Validation R2": self.__val_r2
-            })
+            }).sort_values(by="Test RMSE", ascending=False)
         else:
             perfs_df = pd.DataFrame({
                 "Model": self.__model_names,
@@ -82,10 +82,12 @@ class RegEvaluator(Evaluator):
                 "Test RMSE": self.__test_rmse,
                 "Train R2": self.__train_r2,
                 "Test R2": self.__test_r2
-            })
+            }).sort_values(by="Test RMSE", ascending=False)
         
         if fname is None:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             fname = f'performance_{timestamp}'
         
         perfs_df.to_csv(f'models/perfs/{fname}.csv', index=False)
+        
+        return perfs_df
