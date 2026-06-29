@@ -3,6 +3,7 @@ from sklearn import metrics
 from Evaluator import Evaluator
 import pandas as pd
 import plotly.express as px
+import matplotlib.pyplot as plt
 import joblib
 from DummyModel import RegModel
 from sklearn.metrics import root_mean_squared_error as rmse 
@@ -15,6 +16,9 @@ class RegEvaluator(Evaluator):
     def __init__(self, X_train: pd.DataFrame, y_train: pd.Series, X_test: pd.DataFrame, y_test: pd.Series, X_val: pd.DataFrame=None, y_val: pd.Series=None):
         """Initialize the RegEvaluator with training, testing, and optional validation data."""
         super().__init__(X_train, y_train, X_test, y_test, X_val, y_val)
+        
+        self.__model_names = []
+        self.__models = []
         
         self.__test_rmse = []
         self.__train_rmse = []
@@ -38,6 +42,7 @@ class RegEvaluator(Evaluator):
             test_score = rmse(self.y_test, model.predict(self.X_test), squared=False)
             
             self.__model_names.append(model_name)
+            self.__models.append(model)
             self.__train_rmse.append(train_score)
             self.__test_rmse.append(test_score)
             
@@ -52,6 +57,7 @@ class RegEvaluator(Evaluator):
             test_score = r2_score(self.y_test, model.predict(self.X_test))
             
             self.__model_names.append(model_name)
+            self.__models.append(model)
             self.__train_r2.append(train_score)
             self.__test_r2.append(test_score)
             
@@ -69,7 +75,8 @@ class RegEvaluator(Evaluator):
         """Save the performance metrics of evaluated models to a CSV file."""
         if self.__has_validation:
             perf_df = pd.DataFrame({
-                "Model": self.__model_names,
+                "Name": self.__model_names,
+                "Model":self.__models,
                 "Train RMSE": self.__train_rmse,
                 "Test RMSE": self.__test_rmse,
                 "Validation RMSE": self.__val_rmse,
@@ -79,7 +86,8 @@ class RegEvaluator(Evaluator):
             }).sort_values(by="Test RMSE", ascending=False)
         else:
             perf_df = pd.DataFrame({
-                "Model": self.__model_names,
+                "Name": self.__model_names,
+                "Model": self.__models,
                 "Train RMSE": self.__train_rmse,
                 "Test RMSE": self.__test_rmse,
                 "Train R2": self.__train_r2,
@@ -111,10 +119,23 @@ class RegEvaluator(Evaluator):
         """Return the model which presents the best RMSE performance"""
         return self.save_perf().iloc[0]
     
+    def observ_model(self, feature: str,model=None)->None:
+        """"Compare the model predictions with the real test values"""
+        model = self.best_model()['Model']
+        
+        if feature not in list(self.__X_train.columns):
+            raise ValueError(f"{feature} is not a column in this dataset")
+        
+        plt.title(f"{model.__class__.__name__} observations:")
+        model.predict(self.__y_test).plot()
+        self.__y_test.plot()
+        plt.legend(['Predictions', 'Truth'])
+
+    
     def save_model(self, fname: str, model=None)->None:
         """Save a model"""
         if model is None:
-            model = self.best_model()
+            model = self.best_model()['Model']
         
         joblib.dump(model, f'models/saved/{fname}.pkl',compress=3)
     
