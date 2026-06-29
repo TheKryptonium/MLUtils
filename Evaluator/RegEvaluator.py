@@ -1,9 +1,9 @@
 import datetime
-
 from sklearn import metrics
-
-import Evaluator
+from Evaluator import Evaluator
 import pandas as pd
+import plotly.express as px
+import joblib
 from DummyModel import RegModel
 from sklearn.metrics import root_mean_squared_error as rmse 
 from sklearn.metrics import r2_score
@@ -27,8 +27,10 @@ class RegEvaluator(Evaluator):
             self.__val_rmse = []
         
     
-    def evaluate(self, model, model_name: str, metric: str="rmse"):
+    def evaluate(self, model, metric: str="rmse"):
         """Evaluate the given regression model."""
+        
+        model_name  = model.__class__.__name__
 
         if metric == "rmse":
             model.fit(self.X_train, self.y_train)
@@ -63,10 +65,10 @@ class RegEvaluator(Evaluator):
         return f'Train {metric.upper()}: {train_score}, Test {metric.upper()}: {test_score}, Validation {metric.upper()}: {val_score if self.__has_validation else "N/A"}'
             
     
-    def save_perfs(self, fname=None):
+    def save_perf(self, fname=None)-> pd.DataFrame:
         """Save the performance metrics of evaluated models to a CSV file."""
         if self.__has_validation:
-            perfs_df = pd.DataFrame({
+            perf_df = pd.DataFrame({
                 "Model": self.__model_names,
                 "Train RMSE": self.__train_rmse,
                 "Test RMSE": self.__test_rmse,
@@ -76,7 +78,7 @@ class RegEvaluator(Evaluator):
                 "Validation R2": self.__val_r2
             }).sort_values(by="Test RMSE", ascending=False)
         else:
-            perfs_df = pd.DataFrame({
+            perf_df = pd.DataFrame({
                 "Model": self.__model_names,
                 "Train RMSE": self.__train_rmse,
                 "Test RMSE": self.__test_rmse,
@@ -84,10 +86,35 @@ class RegEvaluator(Evaluator):
                 "Test R2": self.__test_r2
             }).sort_values(by="Test RMSE", ascending=False)
         
+        
         if fname is None:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             fname = f'performance_{timestamp}'
         
-        perfs_df.to_csv(f'models/perfs/{fname}.csv', index=False)
+                
+        perf_df.to_csv(f'models/perfs/{fname}.csv', index=False)
         
-        return perfs_df
+        
+        return perf_df
+    
+    
+    def visualize_perf(self):
+        """"Visualize performance metrics of evaluated models graphically"""
+        
+        perf_df = self.save_perf()
+        px.histogram(perf_df,
+                    x='RMSE',
+                    y='Model',
+                    title='Model Ranking performance by RMSE')
+    
+    def best_model(self):
+        """Return the model which presents the best RMSE performance"""
+        return self.save_perf().iloc[0]
+    
+    def save_model(self, fname: str, model=None)->None:
+        """Save a model"""
+        if model is None:
+            model = self.best_model()
+        
+        joblib.dump(model, f'models/saved/{fname}.pkl',compress=3)
+    
