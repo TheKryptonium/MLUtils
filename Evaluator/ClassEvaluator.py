@@ -3,6 +3,7 @@ from Evaluator import Evaluator
 import pandas as pd
 import plotly.express as px
 import matplotlib.pyplot as plt
+import seaborn as sns
 import joblib
 from DummyModel.ClassModel import ClassModel
 from sklearn.metrics import accuracy_score, f1_score , confusion_matrix
@@ -14,6 +15,9 @@ class ClassEvaluator(Evaluator):
     def __init__(self, X_train: pd.DataFrame, y_train: pd.Series, X_test: pd.DataFrame, y_test: pd.Series, X_val: pd.DataFrame=None, y_val: pd.Series=None):
         """Initialize the RegEvaluator with training, testing, and optional validation data."""
         super().__init__(X_train, y_train, X_test, y_test, X_val, y_val)
+        
+        self.__model_names = []
+        self.__models = []
         
         self.__test_acc = []
         self.__train_acc = []
@@ -37,6 +41,7 @@ class ClassEvaluator(Evaluator):
             test_score = accuracy_score(self.y_test, model.predict(self.X_test), squared=False)
             
             self.__model_names.append(model_name)
+            self.__models.append(model)
             self.__train_acc.append(train_score)
             self.__test_acc.append(test_score)
             
@@ -51,6 +56,7 @@ class ClassEvaluator(Evaluator):
             test_score = f1_score(self.y_test, model.predict(self.X_test))
             
             self.__model_names.append(model_name)
+            self.__models.append(model)
             self.__train_f1.append(train_score)
             self.__test_f1.append(test_score)
             
@@ -68,7 +74,8 @@ class ClassEvaluator(Evaluator):
         """Save the performance metrics of evaluated models to a CSV file."""
         if self.__has_validation:
             perf_df = pd.DataFrame({
-                "Model": self.__model_names,
+                "Name": self.__model_names,
+                "Model": self.__models,
                 "Train Accuracy": self.__train_acc,
                 "Test ACCuracy": self.__test_acc,
                 "Validation Accuracy": self.__val_acc,
@@ -78,7 +85,8 @@ class ClassEvaluator(Evaluator):
             }).sort_values(by="Test Accuracy", ascending=False)
         else:
             perf_df = pd.DataFrame({
-                "Model": self.__model_names,
+                "Name": self.__model_names,
+                "Model": self.__models,
                 "Train Accuracy": self.__train_acc,
                 "Test Accuracy": self.__test_acc,
                 "Train f1_score": self.__train_f1,
@@ -90,7 +98,7 @@ class ClassEvaluator(Evaluator):
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             fname = f'performance_{timestamp}'
         
-                
+        
         perf_df.to_csv(f'models/perfs/{fname}.csv', index=False)
         
         return perf_df
@@ -103,14 +111,14 @@ class ClassEvaluator(Evaluator):
             perf_df = self.save_perf()
             px.histogram(perf_df,
                         x='Test Accuracy',
-                        y='Model',
+                        y='Name',
                         title='Model Ranking performance by test accuracy')
         
         if metric=="f1_score":
             perf_df = self.save_perf().sort_values(by='f1_score', ascending=False)
             px.histogram(perf_df,
                         x='Test Accuracy',
-                        y='Model',
+                        y='Name',
                         title='Model Ranking performance by test f1_score')            
     
     
@@ -119,12 +127,24 @@ class ClassEvaluator(Evaluator):
         if metric=="accuracy":
             return self.save_perf().iloc[0]
         if metric=='f1_score':
-            return self.save_perf().sort_values(by="Test f1_score", ascending=False).iloc[0]    
+            return self.save_perf().sort_values(by="Test f1_score", ascending=False).iloc[0] 
+        
+    
+    def observ_model(self, model=None):
+        """Visualize the confusion matrix of a specified model"""
+        if model is None:
+            model = self.best_model()['Model'] 
+        
+        conf_matrix  = confusion_matrix(self.__y_test, model.predict(self.__X_test))
+        
+        plt.title(f'Confusion Matrix of {model.__class__.__name__}')
+        sns.heatmap(conf_matrix,cmap='Blues')
+        
         
     def save_model(self, fname: str, model=None)->None:
         """Save a model"""
         if model is None:
-            model = self.best_model()
+            model = self.best_model()['Model']
         
         joblib.dump(model, f'models/saved/{fname}.pkl',compress=3)
     
