@@ -13,6 +13,8 @@ class RegModel(DummyModel):
 
 class MeanModel(RegModel):
     """A class that represents a mean model."""
+    name = "MeanModel"
+    
     def __init__(self, X_train: pd.DataFrame, y_train: pd.Series, X_test: pd.DataFrame, y_test: pd.Series, X_val: pd.DataFrame=None, y_val: pd.Series=None):
         """Initialize the MeanModel."""
         super().__init__(X_train, y_train, X_test, y_test, X_val, y_val)
@@ -29,6 +31,8 @@ class MeanModel(RegModel):
 
 class MedianModel(RegModel):
     """A class that represents a median model."""
+    name = "MedianModel"
+    
     def __init__(self, X_train: pd.DataFrame, y_train: pd.Series, X_test: pd.DataFrame, y_test: pd.Series, X_val: pd.DataFrame=None, y_val: pd.Series=None):
         """Initialize the MedianModel."""
         super().__init__(X_train, y_train, X_test, y_test, X_val, y_val)
@@ -45,6 +49,8 @@ class MedianModel(RegModel):
 
 class RandomModel(RegModel):
     """A class that represents a random model."""
+    name = "RandomRegressionModel"
+    
     def __init__(self, X_train: pd.DataFrame, y_train: pd.Series, X_test: pd.DataFrame, y_test: pd.Series, X_val: pd.DataFrame=None, y_val: pd.Series=None):
         """Initialize the RandomModel."""
         super().__init__(X_train, y_train, X_test, y_test, X_val, y_val)

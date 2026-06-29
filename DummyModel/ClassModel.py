@@ -12,6 +12,7 @@ class ClassModel(DummyModel):
 
 class MajorityClassModel(ClassModel):
     """A class that represents a majority class model."""
+    name = "MajorityClassModel"
     def __init__(self, X_train: pd.DataFrame, y_train: pd.Series, X_test: pd.DataFrame, y_test: pd.Series, X_val: pd.DataFrame=None, y_val: pd.Series=None):
         """Initialize the MajorityClassModel."""
         super().__init__(X_train, y_train, X_test, y_test, X_val, y_val)
@@ -28,6 +29,8 @@ class MajorityClassModel(ClassModel):
 
 class RandomClassModel(ClassModel):
     """A class that represents a random class model."""
+    name = "RandomClassModel"
+    
     def __init__(self, X_train: pd.DataFrame, y_train: pd.Series, X_test: pd.DataFrame, y_test: pd.Series, X_val: pd.DataFrame=None, y_val: pd.Series=None):
         """Initialize the RandomClassModel."""
         super().__init__(X_train, y_train, X_test, y_test, X_val, y_val)
