@@ -1,5 +1,4 @@
 import datetime
-from sklearn import metrics
 from Evaluator import Evaluator
 import pandas as pd
 import plotly.express as px
@@ -26,7 +25,7 @@ class ClassEvaluator(Evaluator):
             self.__val_acc = []
         
     
-    def evaluate(self, model, metric: str="accuracy"):
+    def evaluate(self, model, metric: str="accuracy")-> str:
         """Evaluate the given regression model."""
         
         model_name  = model.__class__.__name__
@@ -96,10 +95,10 @@ class ClassEvaluator(Evaluator):
         return perf_df
     
     
-    def visualize_perf(self, metric="Accuracy"):
+    def visualize_perf(self, metric="accuracy")->None:
         """"Visualize performance metrics of evaluated models graphically"""
         
-        if metric=="Accuracy":
+        if metric=="accuracy":
             perf_df = self.save_perf()
             px.histogram(perf_df,
                         x='Test Accuracy',
@@ -112,6 +111,7 @@ class ClassEvaluator(Evaluator):
                         x='Test Accuracy',
                         y='Model',
                         title='Model Ranking performance by test f1_score')            
+    
     
     def best_model(self, metric="accuracy"):
         """Return the model which presents the best RMSE performance"""
