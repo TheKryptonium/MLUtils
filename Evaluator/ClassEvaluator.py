@@ -2,9 +2,10 @@ import datetime
 from Evaluator import Evaluator
 import pandas as pd
 import plotly.express as px
+import matplotlib.pyplot as plt
 import joblib
 from DummyModel.ClassModel import ClassModel
-from sklearn.metrics import accuracy_score, f1_score 
+from sklearn.metrics import accuracy_score, f1_score , confusion_matrix
 
 
 class ClassEvaluator(Evaluator):

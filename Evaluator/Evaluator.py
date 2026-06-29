@@ -21,8 +21,6 @@ class Evaluator:
             self.X_val = X_val
             self.y_val = y_val  
         
-
-
         
         if os.isdir("models"):
             os.mkdir("models")
