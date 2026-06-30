@@ -119,23 +119,24 @@ class RegEvaluator(Evaluator):
         """Return the model which presents the best RMSE performance"""
         return self.save_perf().iloc[0]
     
-    def observ_model(self, feature: str,model=None)->None:
-        """"Compare the model predictions with the real test values"""
-        model = self.best_model()['Model']
-        
-        if feature not in list(self.__X_train.columns):
-            raise ValueError(f"{feature} is not a column in this dataset")
-        
-        plt.title(f"{model.__class__.__name__} observations:")
-        model.predict(self.__y_test).plot()
-        self.__y_test.plot()
-        plt.legend(['Predictions', 'Truth'])
+    # def observ_model(self, feature: str,model=None)->None:
+    #         """"Compare the model predictions with the real test values"""
+    #         model = self.best_model()['Model']
+
+    #         if feature not in list(self.__X_train.columns):
+    #             raise ValueError(f"{feature} is not a column in this dataset")
+
+    #         plt.title(f"{model.__class__.__name__} observations:")
+    #         model.predict(self.__y_test).plot()
+    #         self.__y_test.plot()
+    #         plt.legend(['Predictions', 'Truth']) 
+
 
     
     def save_model(self, fname: str, model=None)->None:
         """Save a model"""
         if model is None:
-            model = self.best_model()['Model']
+            model = self.best_model()['Modeld']
         
         joblib.dump(model, f'models/saved/{fname}.pkl',compress=3)
     

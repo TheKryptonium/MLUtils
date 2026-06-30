@@ -130,15 +130,15 @@ class ClassEvaluator(Evaluator):
             return self.save_perf().sort_values(by="Test f1_score", ascending=False).iloc[0] 
         
     
-    def observ_model(self, model=None):
-        """Visualize the confusion matrix of a specified model"""
-        if model is None:
-            model = self.best_model()['Model'] 
+    # def observ_model(self, model=None):
+    #     """Visualize the confusion matrix of a specified model"""
+    #     if model is None:
+    #         model = self.best_model()['Model'] 
         
-        conf_matrix  = confusion_matrix(self.__y_test, model.predict(self.__X_test))
+    #     conf_matrix  = confusion_matrix(self.__y_test, model.predict(self.__X_test))
         
-        plt.title(f'Confusion Matrix of {model.__class__.__name__}')
-        sns.heatmap(conf_matrix,cmap='Blues')
+    #     plt.title(f'Confusion Matrix of {model.__class__.__name__}')
+    #     sns.heatmap(conf_matrix,cmap='Blues')
         
         
     def save_model(self, fname: str, model=None)->None:
